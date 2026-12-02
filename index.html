@@ -1,1 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080816">
+<title>CYBERMIND - AI Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg:#080816;
+  --panel:#111226;
+  --cyan:#00e5ff;
+  --purple:#a855f7;
+  --text:#f2f4ff;
+  --muted:#9297b4;
+}
+* {box-sizing:border-box;margin:0;padding:0}
+body {
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+body:before {
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse at 15% 15%,#24307555,transparent 40%),
+    radial-gradient(ellipse at 85% 75%,#641d8055,transparent 40%);
+}
+header {
+  padding:17px 5%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid #00e5ff30;
+  background:#090a19eF;
+  position:sticky;
+  top:0;
+  z-index:10;
+  backdrop-filter:blur(15px);
+}
+.logo {
+  font:800 20px Orbitron,sans-serif;
+  letter-spacing:2px;
+}
+.logo span {color:var(--cyan)}
+.status {
+  font-size:10px;
+  color:#65ffc5;
+  letter-spacing:1px;
+}
+.clock {
+  color:var(--cyan);
+  font:12px Orbitron,sans-serif;
+}
+main {
+  width:min(1100px,92%);
+  margin:auto;
+  padding:42px 0 60px;
+}
+.hero {text-align:center;margin-bottom:38px}
+.eyebrow {
+  color:var(--cyan);
+  font-size:10px;
+  letter-spacing:4px;
+  margin-bottom:16px;
+}
+h1 {
+  font:800 clamp(27px,6vw,48px) Orbitron,sans-serif;
+  letter-spacing:2px;
+}
+h1 span {
+  color:var(--cyan);
+  text-shadow:0 0 25px #00e5ff88;
+}
+.subtitle {
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.8;
+  margin-top:13px;
+}
+.orb {
+  width:90px;height:90px;
+  margin:27px auto;
+  display:grid;place-items:center;
+  border-radius:50%;
+  font-size:35px;
+  background:radial-gradient(circle at 35% 30%,#bd72ff,#132b65 55%,#080816);
+  border:1px solid var(--cyan);
+  box-shadow:0 0 30px #00e5ff66,0 0 70px #a855f755;
+  animation:pulse 3s infinite ease-in-out;
+}
+@keyframes pulse {
+  50% {transform:scale(1.08);box-shadow:0 0 45px #00e5ffaa,0 0 90px #a855f788}
+}
+.section-title {
+  font:700 12px Orbitron,sans-serif;
+  letter-spacing:2px;
+  margin:28px 0 16px;
+  color:#b9c8ee;
+}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+}
+.card {
+  background:linear-gradient(145deg,#171a35,#101123);
+  border:1px solid #00e5ff2c;
+  border-radius:13px;
+  padding:20px;
+  min-height:145px;
+  cursor:pointer;
+  transition:.2s;
+}
+.card:hover,.card.active {
+  border-color:var(--cyan);
+  transform:translateY(-3px);
+  box-shadow:0 0 22px #00e5ff20;
+}
+.card .emoji {font-size:25px;margin-bottom:13px}
+.card h3 {font-size:14px;margin-bottom:8px}
+.card p {font-size:11px;color:var(--muted);line-height:1.6}
+.workspace {
+  margin-top:28px;
+  border:1px solid #00e5ff35;
+  border-radius:15px;
+  background:#111226;
+  overflow:hidden;
+}
+.workspace-head {
+  padding:16px;
+  border-bottom:1px solid #ffffff15;
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  align-items:center;
+}
+.workspace-head h2 {
+  font:600 12px Orbitron,sans-serif;
+  letter-spacing:1px;
+}
+.workspace-body {padding:20px}
+.tool-title {font-size:19px;margin-bottom:8px}
+.description {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.7;
+  margin-bottom:17px;
+}
+textarea,input {
+  width:100%;
+  background:#090b19;
+  color:white;
+  border:1px solid #343955;
+  border-radius:8px;
+  padding:13px;
+  outline:none;
+  font:13px Inter,sans-serif;
+}
+textarea {min-height:125px;resize:vertical;line-height:1.7}
+textarea:focus,input:focus {border-color:var(--cyan)}
+button {
+  background:#00e5ff12;
+  color:var(--cyan);
+  border:1px solid var(--cyan);
+  border-radius:8px;
+  padding:11px 17px;
+  font-weight:600;
+  font-size:12px;
+  margin-top:12px;
+  cursor:pointer;
+}
+button:hover {background:var(--cyan);color:#080816}
+.result {
+  margin-top:16px;
+  padding:15px;
+  background:#090b19;
+  border:1px solid #343955;
+  border-radius:9px;
+  color:#dce5ff;
+  font-size:13px;
+  line-height:1.8;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.hidden {display:none!important}
+.chat-box {
+  height:270px;
+  overflow-y:auto;
+  padding:12px;
+  background:#090b19;
+  border:1px solid #343955;
+  border-radius:9px;
+  margin-bottom:12px;
+}
+.message {
+  max-width:88%;
+  padding:11px;
+  border-radius:9px;
+  margin-bottom:12px;
+  font-size:12px;
+  line-height:1.7;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.bot {background:#19233b;border-left:2px solid var(--cyan)}
+.user {background:#302044;border-right:2px solid var(--purple);margin-left:auto}
+.chat-row {display:flex;gap:8px}
+.chat-row input {min-width:0;flex:1}
+.chat-row button {margin-top:0}
+footer {
+  border-top:1px solid #00e5ff25;
+  text-align:center;
+  color:#737994;
+  font-size:10px;
+  padding:25px 10px;
+  letter-spacing:2px;
+}
+@media(max-width:650px) {
+  header {padding:15px 4%}
+  .logo {font-size:16px}
+  .status {font-size:8px}
+  main {padding-top:30px}
+  .grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .card {padding:14px;min-height:135px}
+  .workspace-body {padding:14px}
+}
+@media(max-width:370px) {
+  .grid {grid-template-columns:1fr}
+  .clock {display:none}
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="logo">CYBER<span>MIND</span></div>
+  <div class="status">● SYSTEM ONLINE</div>
+  <div class="clock" id="clock">00:00:00</div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="eyebrow">✦ NEXT GENERATION INTELLIGENCE ✦</div>
+    <h1>ENTER THE <span>FUTURE</span></h1>
+    <p class="subtitle">
+      Your personal AI-inspired command center.<br>
+      Explore tools. Create ideas. Think beyond limits.
+    </p>
+    <div class="orb">✧</div>
+  </section>
+
+  <h2 class="section-title">// INTELLIGENCE MODULES</h2>
+
+  <section class="grid">
+    <div class="card" onclick="openTool('chat')">
+      <div class="emoji">🤖</div>
+      <h3>AI Assistant</h3>
+      <p>Talk to your AI-inspired assistant.</p>
+    </div>
+    <div class="card" onclick="openTool('ideas')">
+      <div class="emoji">💡</div>
+      <h3>Idea Generator</h3>
+      <p>Discover creative new ideas.</p>
+    </div>
+    <div class="card" onclick="openTool('summary')">
+      <div class="emoji">📄</div>
+      <h3>Text Summarizer</h3>
+      <p>Make long text shorter.</p>
+    </div>
+    <div class="card" onclick="openTool('writing')">
+      <div class="emoji">✍️</div>
+      <h3>Writing Assistant</h3>
+      <p>Generate writing drafts.</p>
+    </div>
+    <div class="card" onclick="openTool('code')">
+      <div class="emoji">💻</div>
+      <h3>Code Explainer</h3>
+      <p>Understand code concepts.</p>
+    </div>
+    <div class="card" onclick="openTool('about')">
+      <div class="emoji">🌌</div>
+      <h3>About CYBERMIND</h3>
+      <p>Explore your digital universe.</p>
+    </div>
+  </section>
+
+  <section class="workspace" id="workspace">
+    <div class="workspace-head">
+      <h2 id="workspaceTitle">AI COMMAND CENTER</h2>
+      <span class="status">READY</span>
+    </div>
+    <div class="workspace-body" id="workspaceBody">
+      <h2 class="tool-title">Welcome, Explorer.</h2>
+      <p class="description">
+        Select an intelligence module above to begin.
+        Your futuristic workspace is ready.
+      </p>
+      <div class="result">SYSTEM MESSAGE
+All modules initialized.
+Awaiting your command...</div>
+    </div>
+  </section>
+</main>
+
+<footer>CYBERMIND © 2026 | BUILT FOR THE FUTURE</footer>
+
+<script>
+const body = document.getElementById("workspaceBody");
+const title = document.getElementById("workspaceTitle");
+
+function updateClock() {
+  document.getElementById("clock").textContent =
+    new Date().toLocaleTimeString();
+}
+updateClock();
+setInterval(updateClock,1000);
+
+function showResult(text) {
+  document.getElementById("result").textContent = text;
+}
+
+function openTool(tool) {
+  const tools = {
+    chat: {
+      title:"AI ASSISTANT",
+      html:`
+        <h2 class="tool-title">🤖 Cyber Assistant</h2>
+        <p class="description">Ask a question and explore the demo assistant.</p>
+        <div class="chat-box" id="chatBox">
+          <div class="message bot">Hello, Explorer! Welcome to CYBERMIND. How can I help you?</div>
+        </div>
+        <div class="chat-row">
+          <input id="chatInput" placeholder="Type your message..." />
+          <button onclick="sendChat()">SEND</button>
+        </div>`
+    },
+    ideas: {
+      title:"IDEA GENERATOR",
+      html:`
+        <h2 class="tool-title">💡 Creative Idea Generator</h2>
+        <p class="description">Generate a random project idea.</p>
+        <button onclick="generateIdea()">GENERATE IDEA ✦</button>
+        <div class="result" id="result">Your next great idea is waiting...</div>`
+    },
+    summary: {
+      title:"TEXT SUMMARIZER",
+      html:`
+        <h2 class="tool-title">📄 Text Summarizer</h2>
+        <p class="description">Paste text to create a short extractive summary using the original sentences.</p>
+        <textarea id="sourceText" placeholder="Paste your text here..."></textarea>
+        <button onclick="summarize()">SUMMARIZE</button>
+        <div class="result" id="result">Your summary will appear here.</div>`
+    },
+    writing: {
+      title:"WRITING ASSISTANT",
+      html:`
+        <h2 class="tool-title">✍️ Writing Assistant</h2>
+        <p class="description">Create a simple starter draft from your topic.</p>
+        <input id="writingTopic" placeholder="Enter your topic..." />
+        <button onclick="writeDraft()">CREATE DRAFT</button>
+        <div class="result" id="result">Your draft will appear here.</div>`
+    },
+    code: {
+      title:"CODE EXPLAINER",
+      html:`
+        <h2 class="tool-title">💻 Code Explainer</h2>
+        <p class="description">Get a beginner-friendly explanation of common code concepts.</p>
+        <textarea id="codeInput" placeholder="Paste a code snippet..."></textarea>
+        <button onclick="explainCode()">EXPLAIN CODE</button>
+        <div class="result" id="result">Your explanation will appear here.</div>`
+    },
+    about: {
+      title:"ABOUT CYBERMIND",
+      html:`
+        <h2 class="tool-title">🌌 Welcome to CYBERMIND</h2>
+        <p class="description">A futuristic digital workspace built to explore creativity, productivity and artificial intelligence.</p>
+        <div class="result">PROJECT: CYBERMIND
+VERSION: 1.0
+DESIGN: CYBERPUNK NEON
+TECHNOLOGY: HTML / CSS / JAVASCRIPT
+HOSTING: GITHUB PAGES
+
+Think beyond limits. Build the future.</div>`
+    }
+  };
+
+  if(!tools[tool]) return;
+  title.textContent = tools[tool].title;
+  body.innerHTML = tools[tool].html;
+  document.getElementById("workspace").scrollIntoView({
+    behavior:"smooth",block:"start"
+  });
+}
+
+const ideas = [
+  "Create a futuristic personal portfolio.",
+  "Build a space exploration dashboard.",
+  "Make an interactive study planner.",
+  "Create a digital art generator.",
+  "Build a smart daily productivity tracker.",
+  "Design a futuristic weather application.",
+  "Create a mini online coding playground.",
+  "Build an interactive quiz platform.",
+  "Make a personal knowledge organizer.",
+  "Create a futuristic gaming dashboard."
+];
+
+function generateIdea() {
+  const idea=ideas[Math.floor(Math.random()*ideas.length)];
+  showResult("✦ YOUR NEW IDEA\n\n"+idea+
+    "\n\nStart small, experiment and make it your own!");
+}
+
+function summarize() {
+  const text=document.getElementById("sourceText").value.trim();
+  if(!text) return showResult("Please enter some text first.");
+
+  const sentences=text.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[text];
+  const count=Math.max(1,Math.ceil(sentences.length/3));
+  const summary=sentences.slice(0,count).join(" ").trim();
+
+  showResult("SUMMARY\n\n"+summary);
+}
+
+function writeDraft() {
+  const topic=document.getElementById("writingTopic").value.trim();
+  if(!topic) return showResult("Please enter a topic first.");
+
+  showResult(
+    "WRITING DRAFT\n\n"+
+    "Title: "+topic+
+    "\n\nIntroduction:\n"+
+    "Welcome to this exploration of "+topic+
+    ". It is an interesting subject with many possibilities to discover.\n\n"+
+    "Main points:\n"+
+    "• Understand the basic concepts.\n"+
+    "• Explore practical examples.\n"+
+    "• Discover new opportunities.\n\n"+
+    "Conclusion:\n"+
+    "Keep learning, experimenting and building your knowledge about "+topic+"."
+  );
+}
+
+function explainCode() {
+  const code=document.getElementById("codeInput").value.trim();
+  if(!code) return showResult("Please paste some code first.");
+
+  const explanations=[];
+  if(code.includes("function"))
+    explanations.push("A function is a reusable block of code.");
+  if(code.includes("const")||code.includes("let"))
+    explanations.push("const and let declare JavaScript variables.");
+  if(code.includes("console.log"))
+    explanations.push("console.log() prints information to the console.");
+  if(code.includes("if"))
+    explanations.push("An if statement runs code when a condition is true.");
+  if(code.includes("for")||code.includes("while"))
+    explanations.push("A loop repeats a block of code.");
+  if(code.includes("<div"))
+    explanations.push("A div is an HTML container for grouping content.");
+  if(code.includes("<button"))
+    explanations.push("A button is an interactive HTML element.");
+
+  showResult("CODE EXPLANATION\n\n"+
+    (explanations.length?explanations.join("\n\n"):
+    "This snippet contains code that needs a more detailed explanation. Try a simple JavaScript or HTML example."));
+}
+
+function sendChat() {
+  const input=document.getElementById("chatInput");
+  const message=input.value.trim();
+  if(!message) return;
+
+  const box=document.getElementById("chatBox");
+
+  const user=document.createElement("div");
+  user.className="message user";
+  user.textContent=message;
+  box.appendChild(user);
+
+  const reply=document.createElement("div");
+  reply.className="message bot";
+
+  const lower=message.toLowerCase();
+  if(lower.includes("hello")||lower.includes("hi")) {
+    reply.textContent="Hello! Welcome to CYBERMIND. What would you like to explore today?";
+  } else if(lower.includes("your name")) {
+    reply.textContent="I am Cyber Assistant, the demo assistant inside CYBERMIND.";
+  } else if(lower.includes("javascript")) {
+    reply.textContent="JavaScript makes websites interactive. It can respond to clicks, update content and process information.";
+  } else if(lower.includes("html")) {
+    reply.textContent="HTML provides the structure of a website. CSS styles it, while JavaScript adds interactivity.";
+  } else if(lower.includes("idea")) {
+    reply.textContent=ideas[Math.floor(Math.random()*ideas.length)];
+  } else {
+    reply.textContent="Interesting question! This is currently a rule-based demo assistant. A real AI connection can be added in a future version.";
+  }
+
+  box.appendChild(reply);
+  input.value="";
+  box.scrollTop=box.scrollHeight;
+}
+
+document.addEventListener("keydown",function(event) {
+  if(event.key==="Enter" && event.target.id==="chatInput") {
+    event.preventDefault();
+    sendChat();
+  }
+});
+</script>
+</body>
+</html>
 
